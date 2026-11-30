@@ -9,3 +9,5 @@ voice/.venv/
 voice/__pycache__/
 voice/**/__pycache__/
 voice/.pytest_cache/
+demo/__pycache__/
+__pycache__/
