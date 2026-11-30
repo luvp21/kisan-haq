@@ -39,8 +39,8 @@ def load_config() -> GnaniConfig | None:
     return GnaniConfig(
         api_key=api_key,
         stt_model=os.environ.get("GNANI_STT_MODEL", "prisma-v3.0"),
-        tts_model=os.environ.get("GNANI_TTS_MODEL", "timbre-v2.5"),
-        tts_voice=os.environ.get("GNANI_TTS_VOICE", "Nalini"),
+        tts_model=os.environ.get("GNANI_TTS_MODEL", "timbre-v3.0"),
+        tts_voice=os.environ.get("GNANI_TTS_VOICE", "Shivani"),
     )
 
 

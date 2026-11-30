@@ -28,8 +28,8 @@ class GnaniError(Exception):
 class GnaniConfig:
     api_key: str
     stt_model: str = "prisma-v3.0"
-    tts_model: str = "timbre-v2.5"
-    tts_voice: str = "Nalini"
+    tts_model: str = "timbre-v3.0"
+    tts_voice: str = "Shivani"
 
 
 async def transcribe(client: httpx.AsyncClient, config: GnaniConfig, wav: bytes, language: str) -> str:
