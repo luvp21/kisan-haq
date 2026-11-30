@@ -23,6 +23,16 @@ export interface Strings {
   yes: string;
   no: string;
   notSure: string;
+  languageLabel: string;
+  startVoice: string;
+  startTyping: string;
+  stopVoice: string;
+  youSaid: string;
+  voiceStatus: Record<"idle" | "speaking" | "listening" | "thinking", string>;
+  voiceDenied: string;
+  voiceUnsupported: string;
+  voiceError: string;
+  privacy: string;
   questions: Record<FieldKey, string>;
   issues: Record<Issue, string>;
   fieldLabels: Record<FieldKey, string>;
