@@ -45,7 +45,9 @@ export default function Home() {
               <a className="btn btn-ink" href="#report">Start a report</a>
               <a className="btn" href="#how">How it works</a>
             </div>
-            <p className="hero-note">No sign-in. Nothing is saved on a server. {aiReady ? "AI extraction is on." : "AI extraction is off; the built-in rules run."}</p>
+            <p className="hero-note">
+              No sign-in. Reports stay on this device. AI extraction: {aiReady ? "key set" : "key not set"}. The built-in rules always run.
+            </p>
           </div>
           <div className="preview" aria-hidden="true">
             <div className="bubble"><small>Farmer</small>Kal baarish se do bigha kapas kharab ho gaya.</div>
