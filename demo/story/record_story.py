@@ -40,6 +40,8 @@ SHIM = """
   // by the transcripts Gnani produced for these same farmer lines (checked in demo/story/farmer.py).
   // Everything else is the real app: the dialog, the rules, the readback and the report.
   const SCRIPT = __SCRIPT__;
+  window.__ttsMap = __TTSMAP__;
+  window.__turnMs = __TURNMS__;
   const ctx = new AudioContext();
   const dest = ctx.createMediaStreamDestination();
   const silent = ctx.createConstantSource(); silent.connect(dest); silent.start();
@@ -69,7 +71,8 @@ SHIM = """
         this._listening = true;
         const text = SCRIPT[turn] !== undefined ? SCRIPT[turn] : "";
         turn += 1;
-        setTimeout(() => this._emit({ type: "transcript", text }), 1600);
+        const turnMs = (window.__turnMs && window.__turnMs[turn - 1]) || 1600;
+        setTimeout(() => this._emit({ type: "transcript", text }), turnMs);
       }
     }
     close() { this.readyState = 3; this.onclose && this.onclose({}); }
@@ -137,8 +140,15 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=CHROME, args=["--autoplay-policy=no-user-gesture-required"])
         ctx = browser.new_context(viewport=VIEW, record_video_dir=str(rec_dir), record_video_size=VIEW)
-        tts_map = json.loads(TTS_MAP.read_text()) if TTS_MAP.exists() else {}
-        ctx.add_init_script(SHIM.replace("__SCRIPT__", json.dumps(HEARD, ensure_ascii=False)).replace("__TTSMAP__", json.dumps(tts_map, ensure_ascii=False)))
+        # The map is stored in seconds; the browser timers use milliseconds.
+        tts_map = {k: int(v * 1000) for k, v in json.loads(TTS_MAP.read_text()).items()} if TTS_MAP.exists() else {}
+        # Each turn: the farmer line plays for its full length, then the transcript arrives.
+        import subprocess
+        turn_ms = []
+        for clip in CLIPS:
+            out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(MEDIA / f"farmer_{clip}.wav")], capture_output=True, text=True).stdout
+            turn_ms.append(int((float(out) + 0.4) * 1000))
+        ctx.add_init_script(SHIM.replace("__SCRIPT__", json.dumps(HEARD, ensure_ascii=False)).replace("__TTSMAP__", json.dumps(tts_map, ensure_ascii=False)).replace("__TURNMS__", json.dumps(turn_ms)))
         ctx.route("**/__story/*", lambda route: route.fulfill(
             path=str(MEDIA / route.request.url.split("/__story/")[1].split("?")[0]), content_type="audio/wav"))
         ctx.grant_permissions(["microphone"], origin="http://localhost:3000")

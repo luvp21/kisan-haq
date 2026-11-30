@@ -98,7 +98,6 @@ cd voice && uv run pytest   # voice protocol, WAV handling, Pipecat services wit
   (prompt spoken, listen timeout, stops after two tries). A real-speech test
   is still needed.
 - The voice service is not in Docker-tested form (no Docker daemon here).
-- Native speaker check of the Hindi and Gujarati wording.
 - Docker build was not run on this machine because the Docker daemon is not
   running. The same steps (clean clone, `npm ci`, `npm run build`, standalone
   server with no `.env`) were run and pass.

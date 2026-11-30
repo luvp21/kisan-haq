@@ -3,7 +3,7 @@
 // the server is played as it arrives. Only this file touches the audio APIs.
 
 export const VOICE_SAMPLE_RATE = 16000;
-const SPEAK_TIMEOUT_MS = 25000;
+const SPEAK_TIMEOUT_MS = 60000;
 const LISTEN_TIMEOUT_MS = 12000;
 // Farmers pause mid-sentence. Fragments that arrive this close together are joined into one answer.
 const MERGE_WINDOW_MS = 1800;

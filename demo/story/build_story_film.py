@@ -33,7 +33,7 @@ NARRATION = {
     "underhood": "Under the hood: Gnani Prisma transcribes each answer, and Gnani Timbre speaks each question. A rules state machine decides what to ask next. Gemini is an optional fallback for answers the rules cannot read.",
     "deps": "Third party dependencies and risks. Gnani speech is paid per use, with a thirty second limit per clip. If it is down, the farmer types. Gemini is optional, so a missing key does not stop the app. If the microphone is refused, the app offers typing.",
     "gtm": "The market is farmers with a PMFBY crop loss, and the people who report for them. We reach them through farmer producer organisations, village service centres and agriculture helplines, starting with cotton and rain loss in Gujarat and the Hindi belt.",
-    "limits": "What it is not. It does not file or approve claims, and it does not decide eligibility. The scheme finder is not built yet. Hindi and Gujarati wording still needs a native speaker review.",
+    "limits": "What it is not. It does not file or approve claims, and it does not decide eligibility. The scheme finder is not built yet.",
     "close": "Kisan Haq. Speak the damage. Get the report in time.",
 }
 CAPTIONS = {
@@ -154,6 +154,20 @@ def main() -> None:
         start = rec_start + e["t"]
         audio.append((path, start))
         captions.append((f"cap_{clip}", start - 0.2, start + duration(path) + 0.5))
+
+    # Audio audit: every voice clip with its start and end on the film clock. Any overlap is reported.
+    intervals = []
+    for path, at in audio:
+        intervals.append((at, at + duration(path), path.name))
+    intervals.sort()
+    overlaps = []
+    for (s1, e1, n1), (s2, e2, n2) in zip(intervals, intervals[1:]):
+        if s2 < e1 - 0.05:
+            overlaps.append((n1, round(s1, 2), round(e1, 2), n2, round(s2, 2), round(e2, 2)))
+    print("voice clips:", len(intervals), "| overlaps:", len(overlaps))
+    for o in overlaps:
+        print("  OVERLAP", o)
+    (MEDIA / "audio_audit.json").write_text(json.dumps(intervals, indent=1))
 
     listing = WORK / "concat.txt"
     listing.write_text("".join(f"file '{s}'\n" for s, _ in segments))
