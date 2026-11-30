@@ -32,6 +32,7 @@ export interface Strings {
   voiceDenied: string;
   voiceUnsupported: string;
   voiceError: string;
+  voiceGaveUp: string;
   privacy: string;
   reportHeader: string;
   createdAt: string;

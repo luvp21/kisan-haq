@@ -11,13 +11,15 @@ import { AREA_UNITS, CAUSES, REQUIRED_FIELDS } from "../lib/types";
 import type { Command, Extraction, FieldKey, Fields, Insured } from "../lib/types";
 import { LANGUAGES, speechLangFor, stringsFor, type UiLang } from "../lib/i18n";
 import type { Strings } from "../lib/i18n/types";
-import { canListen, type ListenOutcome } from "../lib/speech/adapter";
+import { canListen, hasVoiceFor, type ListenOutcome } from "../lib/speech/adapter";
 import { requestAiExtraction } from "../lib/llm/client";
 import { promptKey, spokenPrompt } from "../lib/speech/prompt";
 import { useVoiceLoop } from "./useVoiceLoop";
 import { VoiceBar } from "./VoiceBar";
 
 const INSURED_CHOICES: Insured[] = ["yes", "no", "unsure"];
+// Voice stops after this many silent tries in a row, and typing is offered.
+const VOICE_FAILURE_LIMIT = 2;
 
 function answerFor(field: FieldKey, value: string): Extraction {
   return {
@@ -102,9 +104,11 @@ interface ViewProps {
   submitText: (text: string, expect: FieldKey | null) => void;
   command: (command: Command) => void;
   thinking: boolean;
+  /** Set when voice is on but this device has no voice for the language. */
+  largeText: boolean;
 }
 
-function AskView({ s, state, send, submitText, command, onSkip, thinking }: ViewProps & { onSkip: () => void }) {
+function AskView({ s, state, send, submitText, command, onSkip, thinking, largeText }: ViewProps & { onSkip: () => void }) {
   const field = state.field;
   if (field === null) {
     return null;
@@ -113,7 +117,7 @@ function AskView({ s, state, send, submitText, command, onSkip, thinking }: View
   return (
     <div className="panel-body">
       <p className="step-label">{s.fieldLabels[field]}</p>
-      <h2 className="question">{s.questions[field]}</h2>
+      <h2 className={largeText ? "question question-large" : "question"}>{s.questions[field]}</h2>
       {state.issue && <p className="notice" role="alert">{s.issues[state.issue]}</p>}
       {state.failures >= 2 && <p className="notice" role="status">{s.offerTyping}</p>}
       {thinking && <p className="notice" role="status">{s.voiceStatus.thinking}</p>}
@@ -250,6 +254,11 @@ export function ReportFlow() {
         submitText(outcome.transcript, stateRef.current.field);
         return;
       case "silence":
+        // Stop listening once the farmer has had two failed tries. Typing takes over.
+        if (stateRef.current.failures + 1 >= VOICE_FAILURE_LIMIT) {
+          setVoiceOn(false);
+          setVoiceNotice(s.voiceGaveUp);
+        }
         dispatch({ type: "silence" });
         return;
       case "denied":
@@ -322,7 +331,8 @@ export function ReportFlow() {
     );
   }
 
-  const viewProps = { s, state, send, submitText, command, thinking };
+  const largeText = voiceOn && !hasVoiceFor(speechLang);
+  const viewProps = { s, state, send, submitText, command, thinking, largeText };
   const view = state.phase === "review"
     ? <ReviewView {...viewProps} />
     : <AskView {...viewProps} onSkip={() => dispatch({ type: "skip" })} />;

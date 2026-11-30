@@ -36,6 +36,7 @@ export const EN: Strings = {
   voiceDenied: "Microphone access was denied. Type your answers instead.",
   voiceUnsupported: "This browser cannot listen. Type your answers instead. Chrome works best.",
   voiceError: "Voice stopped because of an error. Type your answers, or tap Speak to try again.",
+  voiceGaveUp: "Voice stopped after two tries. Type your answer below, or tap Speak your answers to try again.",
   privacy: "Your browser's speech recognition may send your voice to its provider. This app keeps nothing on a server.",
   reportHeader: "Kisan Haq crop damage report",
   createdAt: "Created",
