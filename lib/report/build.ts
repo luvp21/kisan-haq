@@ -17,7 +17,7 @@ export function buildReport(fields: Fields, createdAt: Date, id: string): Report
 export function reportText(report: Report, s: Strings): string {
   const lines = [
     s.reportHeader,
-    `${s.createdAt}: ${formatIstDateTime(report.createdAt)}`,
+    `${s.createdAt}: ${formatIstDateTime(report.createdAt, s.dateLocale)}`,
     ...reportRows(report.fields, s).map((row) => `${row.label}: ${row.value}`),
   ];
   return lines.join("\n");

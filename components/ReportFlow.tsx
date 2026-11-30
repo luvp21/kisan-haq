@@ -9,7 +9,7 @@ import { extractRules } from "../lib/extract/rules";
 import { initialState, isComplete, reduce, type DialogState } from "../lib/dialog/machine";
 import { AREA_UNITS, CAUSES, REQUIRED_FIELDS } from "../lib/types";
 import type { Command, Extraction, FieldKey, Fields, Insured } from "../lib/types";
-import { LANGUAGES, speechLangFor, stringsFor, type UiLang } from "../lib/i18n";
+import { speechLangFor, stringsFor, type UiLang } from "../lib/i18n";
 import type { Strings } from "../lib/i18n/types";
 import type { ListenOutcome } from "../lib/speech/adapter";
 import { voiceSupported } from "../lib/voice/session";
@@ -152,10 +152,8 @@ function ReviewView({ s, state, submitText, command, thinking }: ViewProps) {
   );
 }
 
-function StartPanel({ s, ui, onLanguage, onStartVoice, onStartTyping, voiceNotice }: {
+function StartPanel({ s, onStartVoice, onStartTyping, voiceNotice }: {
   s: Strings;
-  ui: UiLang;
-  onLanguage: (value: UiLang) => void;
   onStartVoice: () => void;
   onStartTyping: () => void;
   voiceNotice: string | null;
@@ -163,14 +161,6 @@ function StartPanel({ s, ui, onLanguage, onStartVoice, onStartTyping, voiceNotic
   return (
     <div className="panel-body">
       <p className="intro">{s.intro}</p>
-      <label className="field-label">
-        {s.languageLabel}
-        <select className="select" value={ui} onChange={(event) => onLanguage(event.target.value as UiLang)}>
-          {LANGUAGES.map((language) => (
-            <option key={language.ui} value={language.ui}>{language.label}</option>
-          ))}
-        </select>
-      </label>
       <div className="actions">
         <button type="button" className="btn btn-ink" onClick={onStartVoice}>{s.startVoice}</button>
         <button type="button" className="btn" onClick={onStartTyping}>{s.startTyping}</button>
@@ -188,9 +178,8 @@ function newReportId(): string {
   return `r-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function ReportFlow() {
+export function ReportFlow({ ui }: { ui: UiLang }) {
   const [state, dispatch] = useReducer(reduce, undefined, initialState);
-  const [ui, setUi] = useState<UiLang>("en");
   const [voiceOn, setVoiceOn] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
@@ -310,8 +299,6 @@ export function ReportFlow() {
     return (
       <StartPanel
         s={s}
-        ui={ui}
-        onLanguage={setUi}
         onStartVoice={startVoice}
         onStartTyping={startTyping}
         voiceNotice={voiceNotice}

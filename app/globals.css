@@ -704,3 +704,13 @@ p {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Top-bar language picker. */
+.lang-select {
+  margin-left: auto;
+}
+
+/* Scripts other than Latin: fall back to fonts that have their glyphs. */
+body {
+  font-family: var(--font-mono), "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, sans-serif;
+}

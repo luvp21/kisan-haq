@@ -38,7 +38,7 @@ export const CAUSE_TERMS: Record<Cause, readonly string[]> = {
 };
 
 export const UNIT_TERMS: Record<AreaUnit, readonly string[]> = {
-  bigha: ["bigha", "bigah", "bighe", "बीघा", "बीघे", "बिघा", "વીઘા"],
+  bigha: ["bigha", "bigah", "bighe", "vigha", "vigah", "बीघा", "बीघे", "बिघा", "વીઘા"],
   acre: ["acre", "acres", "एकड़", "एकड", "एकर", "એકર"],
   hectare: ["hectare", "hectares", "hectar", "हेक्टेयर", "हेक्टर", "હેક્ટર"],
   guntha: ["guntha", "gunta", "गुंठा", "गुंठे", "ગુંઠા"],
@@ -47,6 +47,9 @@ export const UNIT_TERMS: Record<AreaUnit, readonly string[]> = {
 /** Number words map to their value. Decimal words cover "dedh" and "dhai". */
 export const NUMBER_TERMS: Record<string, number> = {
   ek: 1, एक: 1, એક: 1, one: 1,
+  be: 2, bey: 2,
+  traan: 3, trann: 3, tran: 3,
+  nav: 9,
   do: 2, दो: 2, બે: 2, two: 2,
   teen: 3, तीन: 3, ત્રણ: 3, three: 3,
   char: 4, chaar: 4, चार: 4, ચાર: 4, four: 4,
@@ -62,16 +65,16 @@ export const NUMBER_TERMS: Record<string, number> = {
 };
 
 export const TODAY_TERMS = ["aaj", "आज", "आजे", "આજે", "આજ", "today"];
-export const YESTERDAY_TERMS = ["kal", "कल", "काल", "કાલે", "ગઈકાલે", "ગઇકાલે", "yesterday"];
+export const YESTERDAY_TERMS = ["kal", "kaal", "kaale", "gaikaale", "gaikaal", "कल", "काल", "કાલે", "ગઈકાલે", "ગઇકાલે", "yesterday"];
 export const DAY_BEFORE_TERMS = ["parso", "parson", "परसों", "परसो"];
 export const AGO_TERMS = ["pehle", "पहले", "પહેલા", "પહેલાં", "ago"];
 export const DAY_NOUN_TERMS = ["din", "दिन", "દિવસ", "day", "days"];
 
 export const PERIOD_TERMS: Record<string, readonly string[]> = {
-  morning: ["subah", "savere", "savera", "सुबह", "सवेरे", "सवेरा", "સવારે", "સવારમાં"],
-  afternoon: ["dopahar", "दोपहर", "બપોરે", "બપોર"],
-  evening: ["shaam", "sham", "saanjh", "sanjh", "शाम", "सांझ", "સાંજે", "સાંજ"],
-  night: ["raat", "रात", "रात्रि", "રાત", "રાત્રે"],
+  morning: ["subah", "savere", "savera", "savare", "savaare", "सुबह", "सवेरे", "सवेरा", "સવારે", "સવારમાં"],
+  afternoon: ["dopahar", "bapore", "dopahare", "दोपहर", "બપોરે", "બપોર"],
+  evening: ["shaam", "sham", "saanje", "sanje", "saanjh", "sanjh", "शाम", "सांझ", "સાંજે", "સાંજ"],
+  night: ["raat", "raate", "ratre", "रात", "रात्रि", "રાત", "રાત્રે"],
 };
 
 export const VILLAGE_KEYWORDS = [
@@ -81,16 +84,17 @@ export const VILLAGE_KEYWORDS = [
 export const VILLAGE_FILLER = [
   "mera", "mere", "hamara", "hamare", "my", "our",
   "मेरा", "मेरे", "हमारा", "हमारे", "ka", "ke", "का", "के", "નું", "ની",
+  "મારું", "મારા", "મારી", "અમારું", "અમારા", "marun", "mara",
   ...VILLAGE_KEYWORDS,
 ];
 /** Words that end a village name. */
 export const VILLAGE_STOP = [
-  "hai", "he", "hain", "है", "हैं", "छे", "છે", "mein", "me", "में", "માં",
+  "hai", "he", "hain", "chhe", "che", "है", "हैं", "छे", "છે", "mein", "me", "ma", "में", "માં",
   "se", "से", "થી", "ke", "ki", "के", "की", "ની", "નું",
 ];
 
 export const SURVEY_KEYWORDS = [
-  "khasra", "khasara", "khata", "khatauni", "survey",
+  "khasra", "khasro", "khasara", "khata", "khatauni", "survey",
   "खसरा", "खसरे", "खाता", "खतौनी", "ખસરા", "ખાતા", "સર્વે",
 ];
 
@@ -100,7 +104,7 @@ export const YES_TERMS = [
   "haan", "haa", "han", "ha", "ji", "हाँ", "हां", "हा", "जी", "હા", "હાં", "yes",
 ];
 export const NO_TERMS = [
-  "nahi", "nahin", "nhi", "na", "नहीं", "नही", "ना", "ના", "નહીં", "no",
+  "nahi", "nahin", "nhi", "na", "naa", "नहीं", "नही", "ना", "ના", "નહીં", "no",
 ];
 export const UNSURE_TERMS = [
   "pata", "khabar", "malum", "maloom", "पता", "खबर", "मालूम", "ખબર", "માલૂમ", "unsure",
@@ -116,13 +120,13 @@ export const CHANGE_TERMS = [
 
 /** Words that name a field during a change request. */
 export const TARGET_TERMS: Record<FieldKey, readonly string[]> = {
-  crop: ["fasal", "crop", "फसल", "ફસલ"],
+  crop: ["fasal", "pak", "crop", "फसल", "ફસલ"],
   cause: ["karan", "kaaran", "cause", "कारण", "કારણ"],
   damageDate: ["tarikh", "taarikh", "date", "तारीख", "તારીખ"],
   damageTime: ["samay", "time", "समय", "સમય"],
-  area: ["rakba", "raqba", "area", "रकबा", "વિસ્તાર"],
+  area: ["rakba", "raqba", "area", "vistar", "रकबा", "વિસ્તાર"],
   areaUnit: [],
   village: VILLAGE_KEYWORDS,
   surveyNumber: SURVEY_KEYWORDS,
-  insured: ["bima", "beema", "insurance", "insured", "बीमा", "બીમા", "વીમો"],
+  insured: ["bima", "beema", "vima", "vimo", "insurance", "insured", "बीमा", "બીમા", "વીમો"],
 };

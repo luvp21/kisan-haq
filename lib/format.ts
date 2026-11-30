@@ -2,9 +2,9 @@ import { FIELD_ORDER } from "./types";
 import type { FieldKey, Fields } from "./types";
 import type { Strings } from "./i18n/types";
 
-/** "2026-11-29" becomes "29 Nov 2026". */
-export function formatIsoDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+/** "2026-11-29" becomes "29 Nov 2026" in English, and the same date in the chosen language. */
+export function formatIsoDate(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: "UTC",
     day: "numeric",
     month: "short",
@@ -12,9 +12,9 @@ export function formatIsoDate(iso: string): string {
   }).format(new Date(`${iso}T00:00:00Z`));
 }
 
-/** "2026-11-30T14:15:00.000Z" becomes "30 Nov 2026, 7:45 pm" in IST. */
-export function formatIstDateTime(isoTimestamp: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+/** An ISO timestamp in IST, formatted for the chosen language. */
+export function formatIstDateTime(isoTimestamp: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: "Asia/Kolkata",
     day: "numeric",
     month: "short",
@@ -36,7 +36,7 @@ export function formatField(field: FieldKey, fields: Fields, s: Strings): string
     case "cause":
       return s.causes[value as Fields["cause"] & string];
     case "damageDate":
-      return formatIsoDate(String(value));
+      return formatIsoDate(String(value), s.dateLocale);
     case "damageTime":
       return s.periods[String(value)] ?? String(value);
     case "areaUnit":

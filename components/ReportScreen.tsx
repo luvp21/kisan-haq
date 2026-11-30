@@ -88,7 +88,7 @@ export function ReportScreen({ s, report, saved, onRestart }: {
     <div className="panel-body print-area">
       <p className="step-label">{s.summaryTitle}</p>
       <h2 className="question">{s.summaryText}</h2>
-      <p className="meta">{s.createdAt}: {formatIstDateTime(report.createdAt)}</p>
+      <p className="meta">{s.createdAt}: {formatIstDateTime(report.createdAt, s.dateLocale)}</p>
       <dl className="report-table">
         {reportRows(report.fields, s).map((row) => (
           <div className="report-row" key={row.field}>

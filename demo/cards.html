@@ -8,13 +8,12 @@
   :root {
     --background: #f7f8fa; --foreground: #0e1116; --muted-foreground: #5b6472;
     --primary: #1266e2; --line-strong: #c9cfd9; --shadow-hard: #c9ddfb;
-    --highlight-soft: #fff5d9; --highlight-foreground: #8a6100; --success: #1f9d55;
+    --highlight-soft: #fff5d9; --highlight-foreground: #8a6100;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--background); color: var(--foreground); }
-  body { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; overflow: hidden; }
-  .slide { width: 1280px; height: 720px; position: relative; display: none; padding: 80px 96px; }
-  .slide.on { display: flex; flex-direction: column; justify-content: center; }
+  body { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", "Noto Sans Devanagari", "Noto Sans Gujarati", monospace; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; position: relative; padding: 80px 96px; display: flex; flex-direction: column; justify-content: center; }
   .frame { position: absolute; inset: 0; border-left: 1px solid var(--line-strong); border-right: 1px solid var(--line-strong); margin: 0 auto; width: 1080px; left: 100px; top: 0; bottom: 0; pointer-events: none; }
   .pill { display: inline-flex; align-items: center; gap: 10px; width: max-content; padding: 6px 16px; border: 1px solid var(--line-strong); border-radius: 999px; background: #eef0f4; color: var(--muted-foreground); font-size: 20px; }
   .pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); }
@@ -23,7 +22,7 @@
   h2 { font-size: 60px; line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 36px; max-width: 980px; }
   .lede { font-size: 30px; color: var(--muted-foreground); line-height: 1.45; max-width: 900px; margin: 0; }
   .rows { display: grid; gap: 22px; margin-top: 12px; max-width: 980px; }
-  .row { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: start; padding: 22px 26px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; box-shadow: 6px 6px 0 var(--shadow-hard); }
+  .row { display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: start; padding: 22px 26px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; box-shadow: 6px 6px 0 var(--shadow-hard); }
   .row .n { font-size: 26px; color: var(--primary); font-weight: 600; }
   .row p { margin: 0; font-size: 28px; line-height: 1.4; }
   .chips { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
@@ -34,62 +33,51 @@
   .mark { width: 34px; height: 34px; border-radius: 8px; background: var(--primary); display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
   .mark i { display: block; width: 3px; border-radius: 3px; background: #fff; }
   .foot { position: absolute; bottom: 44px; left: 140px; font-size: 20px; color: var(--muted-foreground); }
-  .cross { position: absolute; width: 14px; height: 14px; }
-  .cross::before, .cross::after { content: ""; position: absolute; background: var(--line-strong); }
-  .cross::before { left: 6px; top: 0; width: 1px; height: 14px; }
-  .cross::after { top: 6px; left: 0; height: 1px; width: 14px; }
 </style>
 </head>
 <body>
 <div class="frame"></div>
-
-<section class="slide" id="title">
-  <div class="brand"><span class="mark"><i style="height:12px"></i><i style="height:22px"></i><i style="height:16px"></i></span>Kisan Haq</div>
-  <span class="pill">Voice-first crop damage reporting</span>
-  <h1 style="margin-top:28px">Speak the damage.<br/>Get the report.</h1>
-  <p class="lede" style="margin-top:28px">Hindi, Gujarati and English. Built for PMFBY's 72 hour window.</p>
-  <div class="foot">Round 2 · Scaler x Wispr Flow</div>
-</section>
-
-<section class="slide" id="problem">
-  <p class="label">01 / The problem</p>
-  <h2>A storm can wipe out a crop in a day.</h2>
-  <div class="rows">
-    <div class="row"><span class="n">72h</span><p>PMFBY gives farmers 72 hours to report crop loss.</p></div>
-    <div class="row"><span class="n">EN</span><p>Forms and helplines are mostly in English, and many farmers can't type.</p></div>
-    <div class="row"><span class="n">!</span><p>A missed window can put the claim at risk.</p></div>
-  </div>
-</section>
-
-<section class="slide" id="solution">
-  <p class="label">02 / The product</p>
-  <h2>The farmer speaks. The app asks only what's missing.</h2>
-  <div class="rows">
-    <div class="row"><span class="n">1</span><p>Speak in Hindi, Gujarati or English, or type.</p></div>
-    <div class="row"><span class="n">2</span><p>One question at a time. Known answers are never asked again.</p></div>
-    <div class="row"><span class="n">3</span><p>Readback. Nothing is created until the farmer says yes.</p></div>
-  </div>
-</section>
-
-<section class="slide" id="tech">
-  <p class="label">03 / Under the hood</p>
-  <h2>Voice pipeline. Rules first. The model can't change the flow.</h2>
-  <div class="chips">
-    <span class="chip hi">Pipecat</span><span class="chip">Silero VAD</span><span class="chip">Gnani speech</span>
-    <span class="chip">Gemini fallback</span><span class="chip">Dialog state machine</span><span class="chip">Next.js</span>
-  </div>
-  <div class="stat" style="margin-top:44px">Reports stay on the farmer's device. Nothing is filed for them.</div>
-</section>
-
-<section class="slide" id="close">
-  <div class="brand"><span class="mark"><i style="height:12px"></i><i style="height:22px"></i><i style="height:16px"></i></span>Kisan Haq</div>
-  <h1>Speak it.<br/>Report it in time.</h1>
-  <p class="lede" style="margin-top:28px">No login. No server storage. Prepares the report. Does not file claims.</p>
-</section>
-
+<main id="root"></main>
 <script>
-  const slide = new URLSearchParams(location.search).get("slide") || "title";
-  document.getElementById(slide).classList.add("on");
+const T = {
+  en: {
+    title: { pill: "Voice-first crop damage reporting", h1: "Speak the damage.<br/>Get the report.", lede: "Hindi, Gujarati and English. Built for PMFBY's 72 hour window.", foot: "Round 2 · Scaler x Wispr Flow" },
+    problem: { label: "01 / The problem", h2: "A storm can wipe out a crop in a day.", rows: [["72h", "PMFBY gives farmers 72 hours to report crop loss."], ["EN", "Forms and helplines are mostly in English, and many farmers can't type."], ["!", "A missed window can put the claim at risk."]] },
+    solution: { label: "02 / The product", h2: "The farmer speaks. The app asks only what's missing.", rows: [["1", "Speak in Hindi, Gujarati or English, or type."], ["2", "One question at a time. Known answers are never asked again."], ["3", "Readback. Nothing is created until the farmer says yes."]] },
+    tech: { label: "03 / Under the hood", h2: "Voice pipeline. Rules first. The model can't change the flow.", chips: ["Pipecat", "Silero VAD", "Gnani speech", "Gemini fallback", "Dialog state machine", "Next.js"], stat: "Reports stay on the farmer's device. Nothing is filed for them." },
+    close: { h1: "Speak it.<br/>Report it in time.", lede: "No login. No server storage. Prepares the report. Does not file claims." },
+  },
+  hi: {
+    title: { pill: "आवाज़ से फसल नुकसान की रिपोर्ट", h1: "नुकसान बोलिए।<br/>रिपोर्ट पाइए।", lede: "हिन्दी, गुजराती और अंग्रेज़ी। PMFBY की 72 घंटे की समय-सीमा के लिए बना।", foot: "Round 2 · Scaler x Wispr Flow" },
+    problem: { label: "01 / समस्या", h2: "एक तूफ़ान एक दिन में फसल बर्बाद कर सकता है।", rows: [["72h", "PMFBY किसानों को फसल नुकसान की रिपोर्ट के लिए 72 घंटे देता है।"], ["EN", "फॉर्म और हेल्पलाइन ज़्यादातर अंग्रेज़ी में हैं, और कई किसान टाइप नहीं कर पाते।"], ["!", "एक चूकी हुई समय-सीमा दावे को खतरे में डाल सकती है।"]] },
+    solution: { label: "02 / ऐप", h2: "किसान बोलता है। ऐप सिर्फ वही पूछता है जो बाकी है।", rows: [["1", "हिन्दी, गुजराती या अंग्रेज़ी में बोलें, या लिखें।"], ["2", "एक बार में एक सवाल। जो जवाब मिल चुका, वह दोबारा नहीं पूछा जाता।"], ["3", "सुनकर दोहराया जाता है। किसान की हाँ के बिना कुछ नहीं बनता।"]] },
+    tech: { label: "03 / अंदर की बात", h2: "वॉइस पाइपलाइन। पहले नियम। मॉडल प्रवाह नहीं बदल सकता।", chips: ["Pipecat", "Silero VAD", "Gnani आवाज़", "Gemini बैकअप", "Dialog state machine", "Next.js"], stat: "रिपोर्ट किसान के फ़ोन पर रहती है। उनकी ओर से कुछ फ़ाइल नहीं होता।" },
+    close: { h1: "बोलिए।<br/>समय पर रिपोर्ट कीजिए।", lede: "कोई लॉगिन नहीं। सर्वर पर डेटा नहीं। रिपोर्ट तैयार करता है। दावा दर्ज नहीं करता।" },
+  },
+  gu: {
+    title: { pill: "અવાજથી પાક નુકસાનનો રિપોર્ટ", h1: "નુકસાન બોલો.<br/>રિપોર્ટ મેળવો.", lede: "ગુજરાતી, હિન્દી અને અંગ્રેજી. PMFBY ની 72 કલાકની સમય-મર્યાદા માટે.", foot: "Round 2 · Scaler x Wispr Flow" },
+    problem: { label: "01 / સમસ્યા", h2: "એક વાવાઝોડું એક દિવસમાં પાક બગાડી શકે છે.", rows: [["72h", "PMFBY ખેડૂતોને પાક નુકસાનની જાણ કરવા 72 કલાક આપે છે."], ["EN", "ફોર્મ અને હેલ્પલાઇન મોટે ભાગે અંગ્રેજીમાં છે, અને ઘણા ખેડૂતો ટાઇપ કરી શકતા નથી."], ["!", "ચૂકી ગયેલી સમય-મર્યાદા દાવાને જોખમમાં મૂકી શકે છે."]] },
+    solution: { label: "02 / પ્રોડક્ટ", h2: "ખેડૂત બોલે છે. એપ ફક્ત જે બાકી છે તે પૂછે છે.", rows: [["1", "ગુજરાતી, હિન્દી કે અંગ્રેજીમાં બોલો, અથવા લખો."], ["2", "એક વખતે એક પ્રશ્ન. જે જવાબ મળી ગયો તે ફરી પૂછાતો નથી."], ["3", "ફરી વાંચી સંભળાવે છે. ખેડૂતની હા વિના કંઈ બનતું નથી."]] },
+    tech: { label: "03 / અંદરની વાત", h2: "વૉઇસ પાઇપલાઇન. પહેલા નિયમો. મોડેલ પ્રવાહ બદલી શકતું નથી.", chips: ["Pipecat", "Silero VAD", "Gnani અવાજ", "Gemini બેકઅપ", "Dialog state machine", "Next.js"], stat: "રિપોર્ટ ખેડૂતના ફોન પર રહે છે. તેમના વતી કંઈ ફાઇલ થતું નથી." },
+    close: { h1: "બોલો.<br/>સમયસર રિપોર્ટ કરો.", lede: "લૉગિન નહીં. સર્વર પર ડેટા નહીં. રિપોર્ટ તૈયાર કરે છે. દાવો નોંધતું નથી." },
+  },
+};
+const LOGO = '<span class="mark"><i style="height:12px"></i><i style="height:22px"></i><i style="height:16px"></i></span>';
+function slide(id, lang) {
+  const t = T[lang];
+  const brand = `<div class="brand">${LOGO}Kisan Haq</div>`;
+  const rows = (items) => `<div class="rows">${items.map(([n, p]) => `<div class="row"><span class="n">${n}</span><p>${p}</p></div>`).join("")}</div>`;
+  if (id === "title") return `<section class="slide">${brand}<span class="pill">${t.title.pill}</span><h1 style="margin-top:28px">${t.title.h1}</h1><p class="lede" style="margin-top:28px">${t.title.lede}</p><div class="foot">${t.title.foot}</div></section>`;
+  if (id === "problem") return `<section class="slide"><p class="label">${t.problem.label}</p><h2>${t.problem.h2}</h2>${rows(t.problem.rows)}</section>`;
+  if (id === "solution") return `<section class="slide"><p class="label">${t.solution.label}</p><h2>${t.solution.h2}</h2>${rows(t.solution.rows)}</section>`;
+  if (id === "tech") return `<section class="slide"><p class="label">${t.tech.label}</p><h2>${t.tech.h2}</h2><div class="chips">${t.tech.chips.map((c, i) => `<span class="chip${i === 0 ? " hi" : ""}">${c}</span>`).join("")}</div><div class="stat" style="margin-top:44px">${t.tech.stat}</div></section>`;
+  if (id === "close") return `<section class="slide">${brand}<h1>${t.close.h1}</h1><p class="lede" style="margin-top:28px">${t.close.lede}</p></section>`;
+  return "";
+}
+const params = new URLSearchParams(location.search);
+const lang = T[params.get("lang")] ? params.get("lang") : "en";
+document.documentElement.lang = lang;
+document.getElementById("root").innerHTML = slide(params.get("slide") || "title", lang);
 </script>
 </body>
 </html>

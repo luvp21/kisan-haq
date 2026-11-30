@@ -132,3 +132,35 @@ describe("rule-based extractor: other fields", () => {
     );
   });
 });
+
+describe("rule-based extractor: Gujarati written in Latin letters", () => {
+  it("reads a Gujlish sentence into crop, cause, date, area and unit", () => {
+    const result = extractRules("kaal varsad thi be vigha kapas bagdi gayo", { now: NOW });
+    expect(result.fields).toMatchObject({
+      crop: "cotton",
+      cause: "rain",
+      damageDate: "2026-11-29",
+      area: 2,
+      areaUnit: "bigha",
+    });
+  });
+
+  it("reads a Gujlish village answer", () => {
+    expect(extractRules("gaam Rampur chhe", { now: NOW }).fields.village).toBe("Rampur");
+  });
+
+  it("reads a Gujlish readback correction", () => {
+    const result = extractRules("na, traan vigha", { now: NOW });
+    expect(result).toMatchObject({ command: "no", fields: { area: 3, areaUnit: "bigha" } });
+  });
+});
+
+describe("rule-based extractor: Gujarati village answers", () => {
+  it("drops the Gujarati possessive before the village name", () => {
+    expect(extractRules("મારું ગામ રામપુર છે", { now: NOW, expect: "village" }).fields.village).toBe("રામપુર");
+  });
+
+  it("reads a Latin-script Gujarati village answer after the possessive", () => {
+    expect(extractRules("marun gaam Rampur chhe", { now: NOW, expect: "village" }).fields.village).toBe("Rampur");
+  });
+});

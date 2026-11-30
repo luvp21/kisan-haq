@@ -1,7 +1,34 @@
 import type { AreaUnit, Cause, FieldKey, Insured, Issue } from "../types";
 
+export interface LandingStrings {
+  navHow: string;
+  navReport: string;
+  brandAria: string;
+  pill: string;
+  heroTitle: string;
+  heroLede: string;
+  ctaStart: string;
+  ctaHow: string;
+  /** Contains {ai} for the AI key status. */
+  heroNote: string;
+  aiKeySet: string;
+  aiKeyNotSet: string;
+  stats: Array<{ title: string; text: string }>;
+  howLabel: string;
+  howTitle: string;
+  howSub: string;
+  steps: Array<{ title: string; text: string }>;
+  reportLabel: string;
+  reportTitle: string;
+  reportSub: string;
+  footer: string;
+}
+
 // Every language file must provide all of these keys.
 export interface Strings {
+  landing: LandingStrings;
+  /** Locale for dates and times, e.g. "hi-IN". */
+  dateLocale: string;
   appName: string;
   intro: string;
   start: string;

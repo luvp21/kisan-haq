@@ -1,6 +1,37 @@
 import type { Strings } from "./types";
 
 export const EN: Strings = {
+  dateLocale: "en-GB",
+  landing: {
+    navHow: "How it works",
+    navReport: "Report",
+    brandAria: "Kisan Haq home",
+    pill: "Voice-first crop damage reporting",
+    heroTitle: "Tell us about crop damage. Get a report to submit.",
+    heroLede: "Speak in Hindi, Gujarati or English, or type. Kisan Haq asks for what is missing, reads it back, and prepares a report with the 72 hour window for insurance.",
+    ctaStart: "Start a report",
+    ctaHow: "How it works",
+    heroNote: "No sign-in. Reports stay on this device. AI extraction: {ai}. The built-in rules always run.",
+    aiKeySet: "key set",
+    aiKeyNotSet: "key not set",
+    stats: [
+      { title: "5 crop damage details", text: "Crop, cause, date, area, village" },
+      { title: "Hindi, Gujarati, English", text: "Speak or type, one question at a time" },
+      { title: "Nothing filed for you", text: "Creates a report to check and submit" },
+    ],
+    howLabel: "01 / How it works",
+    howTitle: "From a spoken sentence to a checked report",
+    howSub: "The app never decides a claim. It collects facts, reads them back, and waits for your yes.",
+    steps: [
+      { title: "Tell us", text: "Say or type what happened to your crop and when." },
+      { title: "Answer", text: "We ask only for what is missing, one question at a time." },
+      { title: "Check and create", text: "Hear the readback. Confirm, and the report is ready." },
+    ],
+    reportLabel: "02 / Report",
+    reportTitle: "Start your report",
+    reportSub: "Speak your answers or type them. Nothing is filed for you.",
+    footer: "Kisan Haq prepares a report. It does not file or approve claims, and does not decide eligibility.",
+  },
   appName: "Kisan Haq",
   intro: "Tell us about the crop damage. Answer one question at a time. You can also type.",
   start: "Start",
