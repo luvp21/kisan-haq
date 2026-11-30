@@ -6,3 +6,15 @@ services:
     environment:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
+    depends_on:
+      - voice
+
+  voice:
+    build: ./voice
+    ports:
+      - "8000:8000"
+    environment:
+      GNANI_API_KEY: ${GNANI_API_KEY:-}
+      GNANI_STT_MODEL: ${GNANI_STT_MODEL:-}
+      GNANI_TTS_MODEL: ${GNANI_TTS_MODEL:-}
+      GNANI_TTS_VOICE: ${GNANI_TTS_VOICE:-}

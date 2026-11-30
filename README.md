@@ -10,30 +10,36 @@ phone. See "Not built" below.**
 
 ## Run
 
-With Docker (no `.env` needed):
+With Docker (the web app starts without a `.env`; voice needs a Gnani key):
 
 ```bash
 docker compose up --build
 ```
 
-Open http://localhost:3000. The page shows "AI extraction: key not set" and the
-built-in rules run.
+Open http://localhost:3000. Voice needs `GNANI_API_KEY` in `.env`. Without it
+the voice server reports an error and the app falls back to typing.
 
-Local development:
+Local development, two terminals:
 
 ```bash
-npm install
-npm run dev
+# 1. voice server (Pipecat + Gnani), port 8000
+cd voice && uv sync && uv run uvicorn server:app --port 8000
+
+# 2. web app, port 3000
+npm install && npm run dev
 ```
 
 ## Environment
 
-Copy `.env.example` to `.env` to enable optional AI extraction. Never commit `.env`.
+Copy `.env.example` to `.env`. Never commit `.env`.
 
 | Variable | Required | Purpose |
 |---|---|---|
+| `GNANI_API_KEY` | For voice | Gnani speech-to-text and text-to-speech (voice server only). |
+| `GNANI_STT_MODEL` / `GNANI_TTS_MODEL` / `GNANI_TTS_VOICE` | No | Override the Gnani model and voice. Defaults are in `voice/server.py`. |
 | `GEMINI_API_KEY` | No | Enables AI extraction on the server. Without it the rules run alone. |
 | `GEMINI_MODEL` | No | Gemini model ID. Defaults to `gemini-2.5-flash`. Check the current ID at https://ai.google.dev/gemini-api/docs/models before a demo. |
+| `NEXT_PUBLIC_VOICE_URL` | No | Voice server WebSocket URL. Defaults to `ws://localhost:8000/voice`. |
 
 ## How it works
 
@@ -56,7 +62,12 @@ Copy `.env.example` to `.env` to enable optional AI extraction. Never commit `.e
 - `lib/llm/` is optional Gemini extraction. It runs on the server only
   (`app/api/extract`). The model response is validated on the server and again
   in the browser. Unknown or invalid values are dropped, so they stay null.
-- `lib/speech/adapter.ts` is the only module that uses the Web Speech API.
+- Voice is a Pipecat pipeline in `voice/`:
+  `transport in -> VADProcessor -> GnaniSTTService -> GnaniTTSService -> ClientEventBridge -> transport out`.
+  The browser sends 16 kHz PCM and gets transcripts and speech back over one
+  WebSocket (`/voice?lang=hi-IN`). The wire format is in `voice/kisan_voice/protocol.py`.
+  Gnani STT runs once per VAD-detected utterance; Gnani TTS speaks each prompt.
+  The browser's audio code is in `lib/voice/session.ts`.
 - `lib/i18n/` holds the English, Hindi and Gujarati strings.
 - Reports are saved only in this browser's `localStorage`. Nothing is stored
   on the server. "Delete my data" removes them (tap twice).
@@ -76,15 +87,18 @@ Copy `.env.example` to `.env` to enable optional AI extraction. Never commit `.e
 ```bash
 npm test     # unit tests for lib/ (dialog, extraction, redaction, window, storage, validation)
 npm run build
+cd voice && uv run pytest   # voice protocol, WAV handling, Pipecat services with Gnani stubbed
 ```
 
 ## Not built (cut for time)
 
 - Low-confidence confirmation ("did you mean X?"). Unclear answers ask again.
-- Voice is not tested by voice on a real phone. Only unit tests and a build
-  check were run. Chrome on Android or desktop is the target.
+- Voice has not been tested with real Gnani speech yet. Tests use stubs, and
+  the browser was tested with a fake microphone and a stubbed voice server
+  (prompt spoken, listen timeout, stops after two tries). A real-speech test
+  is still needed.
+- The voice service is not in Docker-tested form (no Docker daemon here).
 - Native speaker check of the Hindi and Gujarati wording.
-- Large-text fallback when the device has no Gujarati or Hindi voice.
 - Docker build was not run on this machine because the Docker daemon is not
   running. The same steps (clean clone, `npm ci`, `npm run build`, standalone
   server with no `.env`) were run and pass.

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { outcomeForError } from "../lib/speech/adapter";
 import { promptKey, spokenPrompt } from "../lib/speech/prompt";
 import { EN } from "../lib/i18n/en";
 import { HI } from "../lib/i18n/hi";
@@ -11,25 +10,6 @@ const NOW = new Date("2026-11-30T06:00:00Z");
 function heard(state: DialogState, text: string): DialogState {
   return reduce(state, { type: "heard", extraction: extractRules(text, { now: NOW, expect: state.field }) });
 }
-
-describe("speech error mapping", () => {
-  it("treats a denied microphone as denied, so the app switches to typing", () => {
-    expect(outcomeForError("not-allowed")).toEqual({ kind: "denied" });
-    expect(outcomeForError("audio-capture")).toEqual({ kind: "denied" });
-  });
-
-  it("treats no-speech as silence, which asks again", () => {
-    expect(outcomeForError("no-speech")).toEqual({ kind: "silence" });
-  });
-
-  it("treats an abort we caused as cancelled, not as an error", () => {
-    expect(outcomeForError("aborted")).toEqual({ kind: "cancelled" });
-  });
-
-  it("treats anything else as an error", () => {
-    expect(outcomeForError("network")).toEqual({ kind: "error" });
-  });
-});
 
 describe("spoken prompts", () => {
   it("speaks the question for the field being asked", () => {

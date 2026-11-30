@@ -11,7 +11,8 @@ import { AREA_UNITS, CAUSES, REQUIRED_FIELDS } from "../lib/types";
 import type { Command, Extraction, FieldKey, Fields, Insured } from "../lib/types";
 import { LANGUAGES, speechLangFor, stringsFor, type UiLang } from "../lib/i18n";
 import type { Strings } from "../lib/i18n/types";
-import { canListen, hasVoiceFor, type ListenOutcome } from "../lib/speech/adapter";
+import type { ListenOutcome } from "../lib/speech/adapter";
+import { voiceSupported } from "../lib/voice/session";
 import { requestAiExtraction } from "../lib/llm/client";
 import { promptKey, spokenPrompt } from "../lib/speech/prompt";
 import { useVoiceLoop } from "./useVoiceLoop";
@@ -287,7 +288,7 @@ export function ReportFlow() {
   });
 
   function startVoice(): void {
-    if (!canListen()) {
+    if (!voiceSupported()) {
       setVoiceNotice(s.voiceUnsupported);
       return;
     }
@@ -331,7 +332,8 @@ export function ReportFlow() {
     );
   }
 
-  const largeText = voiceOn && !hasVoiceFor(speechLang);
+  // Gnani speaks every supported language on the server, so no device voice check is needed.
+  const largeText = false;
   const viewProps = { s, state, send, submitText, command, thinking, largeText };
   const view = state.phase === "review"
     ? <ReviewView {...viewProps} />
@@ -343,7 +345,7 @@ export function ReportFlow() {
         s={s}
         status={status}
         voiceOn={voiceOn}
-        canStart={canListen()}
+        canStart={voiceSupported()}
         transcript={transcript}
         notice={voiceNotice}
         onStart={startVoice}
