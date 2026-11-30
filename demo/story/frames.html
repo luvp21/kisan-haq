@@ -13,9 +13,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-f
 .mark i{display:block;width:8px;border-radius:4px;background:#fff}
 .frame{position:absolute;inset:0;border-left:1px solid var(--line);border-right:1px solid var(--line);width:1440px;left:240px}
 .cap{position:absolute;left:0;top:0;width:1920px;height:1080px;background:transparent}
-.capbox{position:absolute;left:50%;transform:translateX(-50%);display:inline-block;background:var(--card);border:1px solid var(--line);box-shadow:6px 6px 0 var(--shadow);border-radius:12px;padding:18px 34px;text-align:center;min-width:900px}
-.capbox .gu{font-size:40px;font-weight:600;line-height:1.35}
-.capbox .en{font-size:30px;color:var(--muted);margin-top:8px;line-height:1.35}
+.capbox{position:absolute;left:50%;transform:translateX(-50%);display:inline-block;background:var(--card);border:1px solid var(--line);box-shadow:6px 6px 0 var(--shadow);border-radius:12px;padding:12px 30px;text-align:center;min-width:900px}
+.capbox .gu{font-size:34px;font-weight:600;line-height:1.35}
+.capbox .en{font-size:26px;color:var(--muted);margin-top:8px;line-height:1.35}
 </style></head>
 <body>
 <div id="root"></div>
@@ -31,7 +31,10 @@ const cards = {
   c4: `<div class="card">${frame}<div class="logo"><span class="mark"><i style="height:34px"></i><i style="height:52px"></i><i style="height:40px"></i></span>Kisan Haq</div><div class="sub" style="font-size:44px;color:var(--ink)">Speak the damage. Get the report.</div></div>`,
 };
 if (kind === "caption") {
-  root.innerHTML = `<div class="cap"><div class="capbox" style="bottom:70px;position:absolute"><div class="gu"></div><div class="en"></div></div></div>`;
+  // Transparent page, so only the subtitle box is drawn over the app.
+  document.documentElement.style.background = "transparent";
+  document.body.style.background = "transparent";
+  root.innerHTML = `<div class="cap"><div class="capbox" style="bottom:22px;position:absolute"><div class="gu"></div><div class="en"></div></div></div>`;
   root.querySelector(".gu").textContent = P.get("gu") || "";
   root.querySelector(".en").textContent = P.get("en") || "";
 } else {

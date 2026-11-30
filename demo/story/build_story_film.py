@@ -103,7 +103,7 @@ def main() -> None:
     events = json.loads((MEDIA / "story_events.json").read_text())
     rec = MEDIA / "story_rec.webm"
     rec_mp4 = WORK / "rec.mp4"
-    run(["-i", str(rec), "-vf", f"fps={FPS},scale=1920:1080,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
+    run(["-i", str(rec), "-vf", f"fps={FPS},scale=1520:855,pad=1920:1080:200:20:color=0xF7F8FA,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
          "-crf", "18", "-an", str(rec_mp4)])
     rec_len = duration(rec_mp4)
 
