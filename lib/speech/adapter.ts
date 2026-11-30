@@ -2,7 +2,7 @@
 // Speech recognition and speech synthesis run in the browser. Nothing is sent
 // to this app's server. The browser may send audio to its own speech provider.
 
-export type SpeechLang = "en-IN" | "hi-IN";
+export type SpeechLang = "en-IN" | "hi-IN" | "gu-IN";
 
 export type ListenOutcome =
   | { kind: "heard"; transcript: string }
