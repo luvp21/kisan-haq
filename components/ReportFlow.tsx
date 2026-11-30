@@ -1,6 +1,9 @@
 "use client";
 
-import { useReducer, useRef, useState, type FormEvent } from "react";
+import { useEffect, useReducer, useRef, useState, type FormEvent } from "react";
+import { buildReport, type Report } from "../lib/report/build";
+import { saveReport } from "../lib/report/store";
+import { ReportScreen } from "./ReportScreen";
 import { reportRows } from "../lib/format";
 import { extractRules } from "../lib/extract/rules";
 import { initialState, isComplete, reduce, type DialogState } from "../lib/dialog/machine";
@@ -139,19 +142,6 @@ function ReviewView({ s, state, send, command }: ViewProps) {
   );
 }
 
-function DoneView({ s, state, command }: ViewProps) {
-  return (
-    <div className="panel-body">
-      <p className="step-label">{s.summaryTitle}</p>
-      <h2 className="question">{s.summaryText}</h2>
-      <ReportTable s={s} fields={state.fields} />
-      <div className="actions">
-        <button type="button" className="btn btn-ghost" onClick={() => command("restart")}>{s.restart}</button>
-      </div>
-    </div>
-  );
-}
-
 function StartPanel({ s, ui, onLanguage, onStartVoice, onStartTyping, voiceNotice }: {
   s: Strings;
   ui: UiLang;
@@ -181,14 +171,34 @@ function StartPanel({ s, ui, onLanguage, onStartVoice, onStartTyping, voiceNotic
   );
 }
 
+function newReportId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `r-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export function ReportFlow() {
   const [state, dispatch] = useReducer(reduce, undefined, initialState);
   const [ui, setUi] = useState<UiLang>("en");
   const [voiceOn, setVoiceOn] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+  const [report, setReport] = useState<Report | null>(null);
+  const [saved, setSaved] = useState(true);
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  // Build and save the report once, when the farmer confirms it.
+  useEffect(() => {
+    if (state.phase !== "done") {
+      setReport(null);
+      return;
+    }
+    const created = buildReport(state.fields, new Date(), newReportId());
+    setSaved(saveReport(created));
+    setReport(created);
+  }, [state.phase, state.fields]);
 
   const s = stringsFor(ui);
   const speechLang = speechLangFor(ui);
@@ -264,7 +274,17 @@ export function ReportFlow() {
     );
   }
   if (state.phase === "done") {
-    return <DoneView s={s} state={state} send={send} command={command} />;
+    if (report === null) {
+      return null;
+    }
+    return (
+      <ReportScreen
+        s={s}
+        report={report}
+        saved={saved}
+        onRestart={() => command("restart")}
+      />
+    );
   }
 
   const view = state.phase === "review"

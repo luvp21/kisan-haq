@@ -12,6 +12,18 @@ export function formatIsoDate(iso: string): string {
   }).format(new Date(`${iso}T00:00:00Z`));
 }
 
+/** "2026-11-30T14:15:00.000Z" becomes "30 Nov 2026, 7:45 pm" in IST. */
+export function formatIstDateTime(isoTimestamp: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(isoTimestamp));
+}
+
 /** Display text for one field. Unknown or missing values show "not said". */
 export function formatField(field: FieldKey, fields: Fields, s: Strings): string {
   const value = fields[field];

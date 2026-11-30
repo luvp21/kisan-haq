@@ -33,6 +33,27 @@ export interface Strings {
   voiceUnsupported: string;
   voiceError: string;
   privacy: string;
+  reportHeader: string;
+  createdAt: string;
+  photosTitle: string;
+  photos: string[];
+  windowTitle: string;
+  /** Contains {h} for hours and {m} for minutes. */
+  windowLeft: string;
+  windowExpired: string;
+  windowNoTime: string;
+  pmfbyAdvice: string;
+  verifyNote: string;
+  printReport: string;
+  shareReport: string;
+  copied: string;
+  shareFailed: string;
+  saveFailed: string;
+  reportNote: string;
+  deleteData: string;
+  deleteConfirm: string;
+  deleted: string;
+  deleteFailed: string;
   questions: Record<FieldKey, string>;
   issues: Record<Issue, string>;
   fieldLabels: Record<FieldKey, string>;

@@ -597,6 +597,92 @@ p {
   color: var(--muted-foreground);
 }
 
+/* Report screen */
+.meta {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.photos ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.window-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--highlight-foreground);
+  border-radius: var(--radius);
+  background: var(--highlight-soft);
+  font-size: 14px;
+}
+
+.window-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.window-count {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--highlight-foreground);
+}
+
+.window-note {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+/* Printing: only the report is printed. Buttons and controls are hidden. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+
+  .no-print,
+  .topbar,
+  .footer,
+  .hero,
+  .stats,
+  .section:not(#report) {
+    display: none !important;
+  }
+
+  .btn,
+  .chip {
+    border-color: #000;
+    box-shadow: none;
+  }
+}
+
 /* Footer */
 .footer {
   padding: 24px 20px;
