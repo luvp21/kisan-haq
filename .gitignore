@@ -11,3 +11,5 @@ voice/**/__pycache__/
 voice/.pytest_cache/
 demo/__pycache__/
 __pycache__/
+demo/film/shots/
+demo/film/build/

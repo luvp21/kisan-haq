@@ -5,6 +5,8 @@
 export const VOICE_SAMPLE_RATE = 16000;
 const SPEAK_TIMEOUT_MS = 25000;
 const LISTEN_TIMEOUT_MS = 12000;
+// Farmers pause mid-sentence. Fragments that arrive this close together are joined into one answer.
+const MERGE_WINDOW_MS = 1800;
 const PLAYBACK_TAIL_MS = 300;
 const MIC_BUFFER_SAMPLES = 2048;
 
@@ -57,7 +59,8 @@ function pcm16ToFloat32(buffer: ArrayBuffer): Float32Array<ArrayBuffer> {
 
 export class VoiceSession {
   private micOpen = false;
-  private transcriptWaiters: Array<(message: ServerMessage) => void> = [];
+  // The active listen() call, if any. It stays subscribed until its answer is finished.
+  private listenHandler: ((message: ServerMessage) => void) | null = null;
   private ttsWaiters: Array<() => void> = [];
   private nextPlayTime = 0;
   private playbackEnds = 0;
@@ -124,23 +127,43 @@ export class VoiceSession {
     });
   }
 
-  /** Opens the microphone and waits for one transcript, or a timeout. */
+  /** Opens the microphone and waits for one answer, or a timeout. Close fragments are joined. */
   listen(): Promise<ListenResult> {
     this.micOpen = true;
     return new Promise<ListenResult>((resolve) => {
-      const timer = setTimeout(() => finish({ kind: "silence" }), LISTEN_TIMEOUT_MS);
+      const fragments: string[] = [];
+      let mergeTimer: ReturnType<typeof setTimeout> | undefined;
       const finish = (result: ListenResult) => {
-        clearTimeout(timer);
+        clearTimeout(silenceTimer);
+        if (mergeTimer !== undefined) {
+          clearTimeout(mergeTimer);
+        }
         this.micOpen = false;
+        this.listenHandler = null;
         resolve(result);
       };
-      this.transcriptWaiters.push((message) => {
-        if (message.type === "transcript") {
-          finish(message.text.trim() ? { kind: "heard", text: message.text } : { kind: "silence" });
-        } else if (message.type === "error") {
+      const silenceTimer = setTimeout(() => finish({ kind: "silence" }), LISTEN_TIMEOUT_MS);
+      const onMessage = (message: ServerMessage) => {
+        if (message.type === "error") {
           finish({ kind: "error", message: message.message });
+          return;
         }
-      });
+        if (message.type !== "transcript") {
+          return;
+        }
+        const text = message.text.trim();
+        if (text) {
+          fragments.push(text);
+        }
+        clearTimeout(silenceTimer);
+        if (mergeTimer !== undefined) {
+          clearTimeout(mergeTimer);
+        }
+        mergeTimer = setTimeout(() => {
+          finish(fragments.length > 0 ? { kind: "heard", text: fragments.join(" ") } : { kind: "silence" });
+        }, MERGE_WINDOW_MS);
+      };
+      this.listenHandler = onMessage;
     });
   }
 
@@ -178,7 +201,7 @@ export class VoiceSession {
       return;
     }
     if (message.type === "transcript" || message.type === "error") {
-      this.transcriptWaiters.splice(0).forEach((resolve) => resolve(message));
+      this.listenHandler?.(message);
     }
   }
 
@@ -199,7 +222,7 @@ export class VoiceSession {
   }
 
   private failWaiters(): void {
-    this.transcriptWaiters.splice(0).forEach((resolve) => resolve({ type: "error", message: "connection closed" }));
+    this.listenHandler?.({ type: "error", message: "connection closed" });
     this.ttsWaiters.splice(0).forEach((resolve) => resolve());
   }
 }
