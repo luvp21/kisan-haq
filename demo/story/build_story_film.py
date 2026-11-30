@@ -23,13 +23,18 @@ MEDIA = Path("/tmp/claude-1000/-home-luv-Projects-kisan-haq/4910f6a2-4f4f-4189-a
 WORK = MEDIA / "film"
 CHROME = "/home/luv/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome"
 FPS = 30
-CHROME_FILE = Path(__file__).resolve().parent / "frames.html"
+CHROME_FILE = Path(__file__).resolve().parent / "cards.html"
 
 NARRATION = {
-    "c1": "Monsoon rain flattened two bigha of Kanubhai's cotton. He has seventy two hours to report it.",
-    "c2": "He has never used a form app. Today he tries Kisan Haq, in Gujarati, by voice.",
-    "c3": "He corrects the area by voice, and the report is ready. Nothing is filed for him. The countdown and the PMFBY helpline are shown.",
-    "c4": "Kisan Haq. Speak the damage. Get the report.",
+    "title": "Kisan Haq. Speak the crop damage. Get the report in time.",
+    "problem": "A storm can wipe out a farmer's cotton in a day. Under PMFBY he has seventy two hours to report it. The forms are mostly in English, and many farmers cannot type. A missed window can put the claim at risk.",
+    "solution": "Kisan Haq is voice first. The farmer speaks in Hindi, Gujarati or English. The app asks only what is missing, one question at a time, reads the answers back, and creates nothing until he says yes.",
+    "demo": "Here is a live run. Kanubhai, a cotton farmer, uses only his voice, in Gujarati.",
+    "underhood": "Under the hood: Gnani Prisma transcribes each answer, and Gnani Timbre speaks each question. A rules state machine decides what to ask next. Gemini is an optional fallback for answers the rules cannot read.",
+    "deps": "Third party dependencies and risks. Gnani speech is paid per use, with a thirty second limit per clip. If it is down, the farmer types. Gemini is optional, so a missing key does not stop the app. If the microphone is refused, the app offers typing.",
+    "gtm": "The market is farmers with a PMFBY crop loss, and the people who report for them. We reach them through farmer producer organisations, village service centres and agriculture helplines, starting with cotton and rain loss in Gujarat and the Hindi belt.",
+    "limits": "What it is not. It does not file or approve claims, and it does not decide eligibility. The scheme finder is not built yet. Hindi and Gujarati wording still needs a native speaker review.",
+    "close": "Kisan Haq. Speak the damage. Get the report in time.",
 }
 CAPTIONS = {
     "crop": ("ગઇકાલે વરસાદથી બે વીઘા કપાસ બગડી ગયો.", "Yesterday, rain spoiled two bigha of cotton."),
@@ -63,31 +68,32 @@ async def tts_files() -> dict:
             path = WORK / f"narr_{card}.wav"
             path.write_bytes(pcm_to_wav(pcm))
             out[f"narr_{card}"] = path
-        events = json.loads((MEDIA / "story_events.json").read_text())
-        questions = []
-        for e in events:
-            if e.get("event") == "speaking" and e.get("question") and e["question"] not in questions:
-                questions.append(e["question"])
-        for i, q in enumerate(questions):
-            pcm = await synthesize(http, narr_cfg, q, "gu-IN")
+        spoken = json.loads((MEDIA / "story_spoken.json").read_text())
+        unique = list(dict.fromkeys(spoken))
+        for i, text in enumerate(unique):
+            pcm = await synthesize(http, narr_cfg, text, "gu-IN")
             path = WORK / f"prompt_{i}.wav"
             path.write_bytes(pcm_to_wav(pcm))
             out[f"prompt_{i}"] = path
     return out
 
 
+CARD_ORDER_BEFORE = ["title", "problem", "solution", "demo"]
+CARD_ORDER_AFTER = ["underhood", "deps", "gtm", "limits", "close"]
+
+
 def render_frames() -> dict:
+    from urllib.parse import quote
     pngs = {}
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=CHROME)
         page = browser.new_page(viewport={"width": 1920, "height": 1080})
-        for kind in ["c1", "c2", "c3", "c4"]:
+        for kind in CARD_ORDER_BEFORE + CARD_ORDER_AFTER:
             page.goto(f"{CHROME_FILE.as_uri()}?kind={kind}")
             page.wait_for_timeout(200)
             pngs[kind] = WORK / f"{kind}.png"
             page.screenshot(path=str(pngs[kind]))
         for name, (gu, en) in CAPTIONS.items():
-            from urllib.parse import quote
             page.goto(f"{CHROME_FILE.as_uri()}?kind=caption&gu={quote(gu)}&en={quote(en)}")
             page.wait_for_timeout(150)
             pngs[f"cap_{name}"] = WORK / f"cap_{name}.png"
@@ -101,76 +107,68 @@ def main() -> None:
     tts = asyncio.run(tts_files())
     pngs = render_frames()
     events = json.loads((MEDIA / "story_events.json").read_text())
+    spoken = json.loads((MEDIA / "story_spoken.json").read_text())
     rec = MEDIA / "story_rec.webm"
     rec_mp4 = WORK / "rec.mp4"
-    run(["-i", str(rec), "-vf", f"fps={FPS},scale=1520:855,pad=1920:1080:200:20:color=0xF7F8FA,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
-         "-crf", "18", "-an", str(rec_mp4)])
+    run(["-i", str(rec), "-vf", f"fps={FPS},scale=1520:855,pad=1920:1080:200:20:color=0xF7F8FA,format=yuv420p", "-c:v", "libx264",
+         "-preset", "veryfast", "-crf", "18", "-an", str(rec_mp4)])
     rec_len = duration(rec_mp4)
 
-    # Card durations follow their narration.
-    card_len = {k: duration(tts[f"narr_{k}"]) + 1.2 for k in ["c1", "c2", "c3", "c4"]}
-    segments = []
-    for k in ["c1", "c2"]:
-        seg = WORK / f"seg_{k}.mp4"
-        run(["-loop", "1", "-t", f"{card_len[k]:.2f}", "-i", str(pngs[k]), "-vf", f"fps={FPS},format=yuv420p,fade=t=in:st=0:d=0.4,fade=t=out:st={card_len[k]-0.4:.2f}:d=0.4",
+    def card(kind: str) -> tuple[Path, float]:
+        length = duration(tts[f"narr_{kind}"]) + 1.2
+        seg = WORK / f"seg_{kind}.mp4"
+        run(["-loop", "1", "-t", f"{length:.2f}", "-i", str(pngs[kind]),
+             "-vf", f"fps={FPS},format=yuv420p,fade=t=in:st=0:d=0.4,fade=t=out:st={length - 0.4:.2f}:d=0.4",
              "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-an", str(seg)])
-        segments.append((seg, card_len[k]))
+        return seg, length
+
+    segments, starts, clock = [], {}, 0.0
+    for kind in CARD_ORDER_BEFORE:
+        seg, length = card(kind)
+        segments.append((seg, length))
+        starts[kind] = clock
+        clock += length
+    rec_start = clock
     segments.append((rec_mp4, rec_len))
-    for k in ["c3", "c4"]:
-        seg = WORK / f"seg_{k}.mp4"
-        run(["-loop", "1", "-t", f"{card_len[k]:.2f}", "-i", str(pngs[k]), "-vf", f"fps={FPS},format=yuv420p,fade=t=in:st=0:d=0.4,fade=t=out:st={card_len[k]-0.4:.2f}:d=0.4",
-             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-an", str(seg)])
-        segments.append((seg, card_len[k]))
+    clock += rec_len
+    for kind in CARD_ORDER_AFTER:
+        seg, length = card(kind)
+        segments.append((seg, length))
+        starts[kind] = clock
+        clock += length
+    total = clock
 
-    # Timeline positions. The recording starts after the two opening cards.
-    rec_start = card_len["c1"] + card_len["c2"]
-    total = sum(length for _, length in segments)
-
-    # Captions and placements on the film clock.
-    audio = []
-    captions = []
-    farmer_lines = json.loads((MEDIA / "farmer_lines.json").read_text())
-    clip_events = [e for e in events if e.get("event") == "farmer"]
-    prompt_index = 0
-    prompt_texts = []
-    for e in events:
-        if e.get("event") == "speaking" and e.get("question") and e["question"] not in prompt_texts:
-            prompt_texts.append(e["question"])
-    for e in events:
-        if e.get("event") == "speaking" and e.get("question"):
-            idx = prompt_texts.index(e["question"])
-            audio.append((tts[f"prompt_{idx}"], rec_start + e["t"] + 0.2))
-    for e in clip_events:
+    audio, captions = [], []
+    for kind in CARD_ORDER_BEFORE + CARD_ORDER_AFTER:
+        audio.append((tts[f"narr_{kind}"], starts[kind] + 0.4))
+    # The app's own prompts: one per speaking event, in the order the app spoke them.
+    speak_events = [e for e in events if e.get("event") == "speaking"]
+    prompt_files = {}
+    for i, text in enumerate(spoken[: len(speak_events)]):
+        if text not in prompt_files:
+            prompt_files[text] = tts[f"prompt_{len(prompt_files)}"]
+        audio.append((prompt_files[text], rec_start + speak_events[i]["t"] + 0.1))
+    for e in [e for e in events if e.get("event") == "farmer"]:
         clip = e["clip"]
         path = MEDIA / f"farmer_{clip}.wav"
-        length = duration(path)
         start = rec_start + e["t"]
         audio.append((path, start))
-        gu, en = CAPTIONS[clip]
-        captions.append((f"cap_{clip}", start - 0.2, start + length + 0.5))
-    for card, offset in [("c1", 0.4), ("c2", 0.4), ("c3", 0.4), ("c4", 0.4)]:
-        start = {"c1": 0.0, "c2": card_len["c1"], "c3": rec_start + rec_len, "c4": rec_start + rec_len + card_len["c3"]}[card]
-        audio.append((tts[f"narr_{card}"], start + offset))
+        captions.append((f"cap_{clip}", start - 0.2, start + duration(path) + 0.5))
 
-    # Video: concat the segments, then burn the captions in with overlays.
     listing = WORK / "concat.txt"
     listing.write_text("".join(f"file '{s}'\n" for s, _ in segments))
     body = WORK / "body.mp4"
     run(["-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy", str(body)])
     inputs, chain, last = [], [], "0:v"
-    for i, (name, a, b) in enumerate(captions):
+    for i, (name, a, b_) in enumerate(captions):
         inputs += ["-loop", "1", "-i", str(pngs[name])]
         out = f"v{i}"
-        chain.append(f"[{last}][{i + 1}:v]overlay=0:0:enable='between(t,{a + rec_start * 0:.2f},{b:.2f})'[{out}]")
+        chain.append(f"[{last}][{i + 1}:v]overlay=0:0:enable='between(t,{a:.2f},{b_:.2f})'[{out}]")
         last = out
-    final_v = WORK / "video_captions.mp4"
-    if captions:
-        run([ "-i", str(body), *inputs, "-filter_complex", ";".join(chain), "-map", f"[{last}]",
-              "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-t", f"{total:.2f}", str(final_v)])
-    else:
-        final_v = body
+    video = WORK / "video_captions.mp4"
+    run(["-i", str(body), *inputs, "-filter_complex", ";".join(chain), "-map", f"[{last}]",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-t", f"{total:.2f}", str(video)])
 
-    # Audio: place every clip at its film time, then mix to one track.
     args = ["ffmpeg", "-loglevel", "error", "-y"]
     filters, labels = [], []
     for i, (path, at) in enumerate(audio):
@@ -183,7 +181,7 @@ def main() -> None:
     args += ["-filter_complex", ";".join(filters), "-map", "[mix]", "-ar", "48000", str(mix)]
     subprocess.run(args, check=True)
     final = MEDIA / "kanubhai-film.mp4"
-    run(["-i", str(final_v), "-i", str(mix), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+    run(["-i", str(video), "-i", str(mix), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
          "-t", f"{total:.2f}", "-movflags", "+faststart", str(final)])
     print("film", final, round(total, 1), "s")
 

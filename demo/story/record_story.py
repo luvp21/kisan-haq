@@ -29,6 +29,7 @@ HEARD = [
     "ના, ત્રણ વીઘા।",
     "હા હા, બરાબર છે।",
 ]
+TTS_MAP = MEDIA / "tts_map.json"  # spoken text -> seconds, measured from the real prompt audio
 LISTEN_GU = "સાંભળી રહ્યું છે"
 SPEAK_GU = "બોલી રહ્યું છે"
 START_GU = "બોલીને જવાબ આપો"
@@ -57,8 +58,10 @@ SHIM = """
       if (typeof data === "string") {
         if (JSON.parse(data).type === "speak") {
           this._listening = false;
+          (window.__speakLog = window.__speakLog || []).push(JSON.parse(data).text);
           setTimeout(() => this._emit({ type: "tts_start", sample_rate: 16000 }), 60);
-          setTimeout(() => this._emit({ type: "tts_stop" }), 1400);
+          const ms = (window.__ttsMap && window.__ttsMap[JSON.parse(data).text]) || 1400;
+          setTimeout(() => this._emit({ type: "tts_stop" }), ms);
         }
         return;
       }
@@ -134,7 +137,8 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=CHROME, args=["--autoplay-policy=no-user-gesture-required"])
         ctx = browser.new_context(viewport=VIEW, record_video_dir=str(rec_dir), record_video_size=VIEW)
-        ctx.add_init_script(SHIM.replace("__SCRIPT__", json.dumps(HEARD, ensure_ascii=False)))
+        tts_map = json.loads(TTS_MAP.read_text()) if TTS_MAP.exists() else {}
+        ctx.add_init_script(SHIM.replace("__SCRIPT__", json.dumps(HEARD, ensure_ascii=False)).replace("__TTSMAP__", json.dumps(tts_map, ensure_ascii=False)))
         ctx.route("**/__story/*", lambda route: route.fulfill(
             path=str(MEDIA / route.request.url.split("/__story/")[1].split("?")[0]), content_type="audio/wav"))
         ctx.grant_permissions(["microphone"], origin="http://localhost:3000")
@@ -143,6 +147,8 @@ def main() -> None:
             run_flow(page, events, time.time())
         finally:
             (MEDIA / "story_events.json").write_text(json.dumps(events, ensure_ascii=False, indent=1))
+            spoken = page.evaluate("() => window.__speakLog || []")
+            (MEDIA / "story_spoken.json").write_text(json.dumps(spoken, ensure_ascii=False, indent=1))
             video = page.video
             ctx.close()
             browser.close()
