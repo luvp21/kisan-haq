@@ -38,7 +38,7 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | `GNANI_API_KEY` | For voice | Gnani speech-to-text and text-to-speech (voice server only). |
 | `GNANI_STT_MODEL` / `GNANI_TTS_MODEL` / `GNANI_TTS_VOICE` | No | Override the Gnani model and voice. Defaults are in `voice/server.py`. |
 | `GEMINI_API_KEY` | No | Enables AI extraction on the server. Without it the rules run alone. |
-| `GEMINI_MODEL` | No | Gemini model ID. Defaults to `gemini-2.5-flash`. Check the current ID at https://ai.google.dev/gemini-api/docs/models before a demo. |
+| `GEMINI_MODEL` | No | Gemini model ID. Defaults to `gemini-3.8-flash` (Stable on the official models page). Check the current ID at https://ai.google.dev/gemini-api/docs/models before a demo. |
 | `NEXT_PUBLIC_VOICE_URL` | No | Voice server WebSocket URL. Defaults to `ws://localhost:8000/voice`. |
 
 ## How it works

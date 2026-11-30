@@ -12,7 +12,7 @@ import type { FieldKey, Fields } from "../types";
 import { CROP_TERMS, PERIOD_TERMS } from "../vocab";
 import { validateLlmFields } from "./validate";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 const API_ORIGIN = "https://generativelanguage.googleapis.com/v1beta/models";
 const TIMEOUT_MS = 8000;
 
