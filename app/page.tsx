@@ -81,7 +81,7 @@ export default function Home() {
         <section className="section" id="report">
           <p className="section-label">02 / Report</p>
           <h2>Start your report</h2>
-          <p className="sub">Type your answers for now. Voice input is added next.</p>
+          <p className="sub">Speak your answers or type them. Nothing is filed for you.</p>
           <div className="panel">
             <ReportFlow />
           </div>
