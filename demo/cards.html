@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kisan Haq demo cards</title>
+<style>
+  :root {
+    --background: #f7f8fa; --foreground: #0e1116; --muted-foreground: #5b6472;
+    --primary: #1266e2; --line-strong: #c9cfd9; --shadow-hard: #c9ddfb;
+    --highlight-soft: #fff5d9; --highlight-foreground: #8a6100; --success: #1f9d55;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--background); color: var(--foreground); }
+  body { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; overflow: hidden; }
+  .slide { width: 1280px; height: 720px; position: relative; display: none; padding: 80px 96px; }
+  .slide.on { display: flex; flex-direction: column; justify-content: center; }
+  .frame { position: absolute; inset: 0; border-left: 1px solid var(--line-strong); border-right: 1px solid var(--line-strong); margin: 0 auto; width: 1080px; left: 100px; top: 0; bottom: 0; pointer-events: none; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; width: max-content; padding: 6px 16px; border: 1px solid var(--line-strong); border-radius: 999px; background: #eef0f4; color: var(--muted-foreground); font-size: 20px; }
+  .pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); }
+  .label { font-size: 20px; color: var(--muted-foreground); letter-spacing: .04em; margin-bottom: 18px; }
+  h1 { font-size: 92px; line-height: 1.04; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+  h2 { font-size: 60px; line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 36px; max-width: 980px; }
+  .lede { font-size: 30px; color: var(--muted-foreground); line-height: 1.45; max-width: 900px; margin: 0; }
+  .rows { display: grid; gap: 22px; margin-top: 12px; max-width: 980px; }
+  .row { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: start; padding: 22px 26px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; box-shadow: 6px 6px 0 var(--shadow-hard); }
+  .row .n { font-size: 26px; color: var(--primary); font-weight: 600; }
+  .row p { margin: 0; font-size: 28px; line-height: 1.4; }
+  .chips { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+  .chip { padding: 10px 20px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font-size: 24px; }
+  .chip.hi { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+  .stat { display: inline-block; margin-top: 30px; padding: 16px 22px; border: 1px solid var(--highlight-foreground); background: var(--highlight-soft); color: var(--highlight-foreground); border-radius: 4px; font-size: 26px; }
+  .brand { position: absolute; top: 48px; left: 140px; display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 600; }
+  .mark { width: 34px; height: 34px; border-radius: 8px; background: var(--primary); display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+  .mark i { display: block; width: 3px; border-radius: 3px; background: #fff; }
+  .foot { position: absolute; bottom: 44px; left: 140px; font-size: 20px; color: var(--muted-foreground); }
+  .cross { position: absolute; width: 14px; height: 14px; }
+  .cross::before, .cross::after { content: ""; position: absolute; background: var(--line-strong); }
+  .cross::before { left: 6px; top: 0; width: 1px; height: 14px; }
+  .cross::after { top: 6px; left: 0; height: 1px; width: 14px; }
+</style>
+</head>
+<body>
+<div class="frame"></div>
+
+<section class="slide" id="title">
+  <div class="brand"><span class="mark"><i style="height:12px"></i><i style="height:22px"></i><i style="height:16px"></i></span>Kisan Haq</div>
+  <span class="pill">Voice-first crop damage reporting</span>
+  <h1 style="margin-top:28px">Speak the damage.<br/>Get the report.</h1>
+  <p class="lede" style="margin-top:28px">Hindi, Gujarati and English. Built for PMFBY's 72 hour window.</p>
+  <div class="foot">Round 2 · Scaler x Wispr Flow</div>
+</section>
+
+<section class="slide" id="problem">
+  <p class="label">01 / The problem</p>
+  <h2>A storm can wipe out a crop in a day.</h2>
+  <div class="rows">
+    <div class="row"><span class="n">72h</span><p>PMFBY gives farmers 72 hours to report crop loss.</p></div>
+    <div class="row"><span class="n">EN</span><p>Forms and helplines are mostly in English, and many farmers can't type.</p></div>
+    <div class="row"><span class="n">!</span><p>A missed window can put the claim at risk.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="solution">
+  <p class="label">02 / The product</p>
+  <h2>The farmer speaks. The app asks only what's missing.</h2>
+  <div class="rows">
+    <div class="row"><span class="n">1</span><p>Speak in Hindi, Gujarati or English, or type.</p></div>
+    <div class="row"><span class="n">2</span><p>One question at a time. Known answers are never asked again.</p></div>
+    <div class="row"><span class="n">3</span><p>Readback. Nothing is created until the farmer says yes.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="tech">
+  <p class="label">03 / Under the hood</p>
+  <h2>Voice pipeline. Rules first. The model can't change the flow.</h2>
+  <div class="chips">
+    <span class="chip hi">Pipecat</span><span class="chip">Silero VAD</span><span class="chip">Gnani speech</span>
+    <span class="chip">Gemini fallback</span><span class="chip">Dialog state machine</span><span class="chip">Next.js</span>
+  </div>
+  <div class="stat" style="margin-top:44px">Reports stay on the farmer's device. Nothing is filed for them.</div>
+</section>
+
+<section class="slide" id="close">
+  <div class="brand"><span class="mark"><i style="height:12px"></i><i style="height:22px"></i><i style="height:16px"></i></span>Kisan Haq</div>
+  <h1>Speak it.<br/>Report it in time.</h1>
+  <p class="lede" style="margin-top:28px">No login. No server storage. Prepares the report. Does not file claims.</p>
+</section>
+
+<script>
+  const slide = new URLSearchParams(location.search).get("slide") || "title";
+  document.getElementById(slide).classList.add("on");
+</script>
+</body>
+</html>
