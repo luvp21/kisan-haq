@@ -59,6 +59,7 @@ export const NUMBER_TERMS: Record<string, number> = {
   aath: 8, आठ: 8, આઠ: 8, eight: 8,
   nau: 9, नौ: 9, નવ: 9, nine: 9,
   das: 10, दस: 10, દસ: 10, ten: 10,
+  પિસ્તાલીસ: 45, पैंतालीस: 45, पिस्तालीस: 45, pistalis: 45,
   dedh: 1.5, डेढ़: 1.5, डेढ: 1.5, દોઢ: 1.5,
   dhai: 2.5, ढाई: 2.5, ઢાઈ: 2.5, અઢી: 2.5,
   aadha: 0.5, आधा: 0.5, અડધો: 0.5, half: 0.5,
@@ -92,6 +93,9 @@ export const VILLAGE_STOP = [
   "hai", "he", "hain", "chhe", "che", "है", "हैं", "छे", "છે", "mein", "me", "ma", "में", "માં",
   "se", "से", "થી", "ke", "ki", "के", "की", "ની", "નું",
 ];
+
+/** Words spoken between parts of a survey number, such as "45 by 2" or "45 slash 2". */
+export const SLASH_TERMS = ["by", "slash", "બાય", "સ્લેશ", "बाय", "स्लैश", "स्लेश"];
 
 export const SURVEY_KEYWORDS = [
   "khasra", "khasro", "khasara", "khata", "khatauni", "survey",

@@ -12,6 +12,7 @@ import {
   PERIOD_TERMS,
   REPEAT_TERMS,
   RESTART_TERMS,
+  SLASH_TERMS,
   SURVEY_KEYWORDS,
   TODAY_TERMS,
   UNIT_TERMS,
@@ -54,6 +55,7 @@ const VILLAGE_KEYWORD_SET = wordSet(VILLAGE_KEYWORDS);
 const VILLAGE_FILLER_SET = wordSet(VILLAGE_FILLER);
 const VILLAGE_STOP_SET = wordSet(VILLAGE_STOP);
 const SURVEY_KEYWORD_SET = wordSet(SURVEY_KEYWORDS);
+const SLASH_SET = wordSet(SLASH_TERMS);
 const TODAY_SET = wordSet(TODAY_TERMS);
 const YESTERDAY_SET = wordSet(YESTERDAY_TERMS);
 const DAY_BEFORE_SET = wordSet(DAY_BEFORE_TERMS);
@@ -196,6 +198,32 @@ export function villagePatch(words: Words, expectVillage: boolean, hasCommand: b
   return village === null ? {} : { village };
 }
 
+/** Joins spoken numbers and "by"/"slash" into a survey number, e.g. "પિસ્તાલીસ બાય બે" becomes "45/2". */
+function spokenSurvey(words: Words): string | undefined {
+  const parts: string[] = [];
+  let count = 0;
+  for (const word of words) {
+    if (SLASH_SET.has(word.toLowerCase())) {
+      if (parts.length > 0 && parts[parts.length - 1] !== "/") {
+        parts.push("/");
+      }
+      continue;
+    }
+    const value = parseNumber(word);
+    if (value !== null && Number.isInteger(value)) {
+      parts.push(String(value));
+      count += 1;
+      continue;
+    }
+    if (parts.length > 0) {
+      break;
+    }
+    // Words before the first number, such as "નંબર" (number), are skipped.
+  }
+  const joined = parts.join("").replace(/\/$/, "");
+  return count > 0 && SURVEY_VALUE_PATTERN.test(joined) ? joined : undefined;
+}
+
 export function surveyPatch(words: Words, expectSurvey: boolean, hasCommand: boolean): Partial<Fields> {
   const keywordAt = words.findIndex((word) => SURVEY_KEYWORD_SET.has(word.toLowerCase()));
   let start = -1;
@@ -207,7 +235,8 @@ export function surveyPatch(words: Words, expectSurvey: boolean, hasCommand: boo
   if (start < 0) {
     return {};
   }
-  const value = words.slice(start).find((word) => SURVEY_VALUE_PATTERN.test(word));
+  const tail = words.slice(start);
+  const value = tail.find((word) => SURVEY_VALUE_PATTERN.test(word)) ?? spokenSurvey(tail);
   return value === undefined ? {} : { surveyNumber: value };
 }
 

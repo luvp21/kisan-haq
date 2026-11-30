@@ -164,3 +164,13 @@ describe("rule-based extractor: Gujarati village answers", () => {
     expect(extractRules("marun gaam Rampur chhe", { now: NOW, expect: "village" }).fields.village).toBe("Rampur");
   });
 });
+
+describe("rule-based extractor: spoken survey numbers", () => {
+  it("joins spoken number words and 'by' into a survey number", () => {
+    expect(extractRules("ખસરા નંબર પિસ્તાલીસ બાય બે", { now: NOW, expect: "surveyNumber" }).fields.surveyNumber).toBe("45/2");
+  });
+
+  it("joins a digit-by-digit spoken survey number", () => {
+    expect(extractRules("ખસરા ચાર પાંચ બે", { now: NOW }).fields.surveyNumber).toBe("452");
+  });
+});

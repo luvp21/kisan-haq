@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#F7F8FA;--card:#FFFFFF;--ink:#0E1116;--muted:#5B6472;--line:#C9CFD9;--accent:#1266E2;--shadow:#C9DDFB;--hl-soft:#FFF5D9;--hl:#8A6100}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono","Noto Sans Gujarati","Noto Sans Devanagari",monospace;color:var(--ink)}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 200px}
+.title{font-size:96px;font-weight:700;letter-spacing:-0.02em;line-height:1.1;max-width:1500px}
+.title span{color:var(--accent)}
+.sub{font-size:38px;color:var(--muted);margin-top:40px;line-height:1.45;max-width:1300px}
+.logo{display:flex;align-items:center;gap:22px;font-size:84px;font-weight:700}
+.mark{width:92px;height:92px;border-radius:20px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:8px 8px 0 var(--shadow)}
+.mark i{display:block;width:8px;border-radius:4px;background:#fff}
+.frame{position:absolute;inset:0;border-left:1px solid var(--line);border-right:1px solid var(--line);width:1440px;left:240px}
+.cap{position:absolute;left:0;top:0;width:1920px;height:1080px;background:transparent}
+.capbox{position:absolute;left:50%;transform:translateX(-50%);display:inline-block;background:var(--card);border:1px solid var(--line);box-shadow:6px 6px 0 var(--shadow);border-radius:12px;padding:18px 34px;text-align:center;min-width:900px}
+.capbox .gu{font-size:40px;font-weight:600;line-height:1.35}
+.capbox .en{font-size:30px;color:var(--muted);margin-top:8px;line-height:1.35}
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+const P = new URLSearchParams(location.search);
+const kind = P.get("kind") || "c1";
+const root = document.getElementById("root");
+const frame = '<div class="frame"></div>';
+const cards = {
+  c1: `<div class="card">${frame}<div class="title">Monsoon rain flattened <span>two bigha</span> of cotton.</div><div class="sub">Kanubhai, 64, a cotton farmer from Anand district.<br/>He has 72 hours to report the loss.</div></div>`,
+  c2: `<div class="card">${frame}<div class="title">He has never used a form app.</div><div class="sub">Today he tries Kisan Haq, in Gujarati, by voice.</div></div>`,
+  c3: `<div class="card">${frame}<div class="title">Corrected by voice. <span>Report ready.</span></div><div class="sub">Only the area changed. Nothing is filed for him.<br/>The 72-hour countdown and the PMFBY helpline, 14447, are shown.</div></div>`,
+  c4: `<div class="card">${frame}<div class="logo"><span class="mark"><i style="height:34px"></i><i style="height:52px"></i><i style="height:40px"></i></span>Kisan Haq</div><div class="sub" style="font-size:44px;color:var(--ink)">Speak the damage. Get the report.</div></div>`,
+};
+if (kind === "caption") {
+  root.innerHTML = `<div class="cap"><div class="capbox" style="bottom:70px;position:absolute"><div class="gu"></div><div class="en"></div></div></div>`;
+  root.querySelector(".gu").textContent = P.get("gu") || "";
+  root.querySelector(".en").textContent = P.get("en") || "";
+} else {
+  root.innerHTML = cards[kind];
+}
+</script>
+</body></html>
