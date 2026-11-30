@@ -1,0 +1,5 @@
+[
+  { "id": "pm-kisan", "name": "PM-KISAN", "states": null, "eligibility": null, "documents": null, "steps": null, "officialUrl": null, "deadline": null, "verified": false, "lastVerified": null },
+  { "id": "pmfby", "name": "PMFBY", "states": null, "eligibility": null, "documents": null, "steps": null, "officialUrl": null, "deadline": null, "verified": false, "lastVerified": null },
+  { "id": "kcc", "name": "Kisan Credit Card", "states": null, "eligibility": null, "documents": null, "steps": null, "officialUrl": null, "deadline": null, "verified": false, "lastVerified": null }
+]
