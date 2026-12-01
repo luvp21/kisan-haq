@@ -27,13 +27,12 @@ CHROME_FILE = Path(__file__).resolve().parent / "cards.html"
 
 NARRATION = {
     "title": "Kisan Haq. Speak the crop damage. Get the report in time.",
-    "problem": "A storm can wipe out a farmer's cotton in a day. Under PMFBY he has seventy two hours to report it. The forms are mostly in English, and many farmers cannot type. A missed window can put the claim at risk.",
-    "solution": "Kisan Haq is voice first. The farmer speaks in Hindi, Gujarati or English. The app asks only what is missing, one question at a time, reads the answers back, and creates nothing until he says yes.",
+    "problem": "A storm can wipe out a crop in a day. PMFBY gives farmers 72 hours to report it. Forms are mostly in English, and many farmers cannot type.",
+    "solution": "Kisan Haq is voice first, in Hindi, Gujarati and English. It asks one question at a time, reads the answers back, and creates nothing until the farmer says yes.",
     "demo": "Here is a live run. Kanubhai, a cotton farmer, uses only his voice, in Gujarati.",
-    "underhood": "Under the hood: Gnani Prisma transcribes each answer, and Gnani Timbre speaks each question. A rules state machine decides what to ask next. Gemini is an optional fallback for answers the rules cannot read.",
-    "deps": "Third party dependencies and risks. Gnani speech is paid per use, with a thirty second limit per clip. If it is down, the farmer types. Gemini is optional, so a missing key does not stop the app. If the microphone is refused, the app offers typing.",
-    "gtm": "The market is farmers with a PMFBY crop loss, and the people who report for them. We reach them through farmer producer organisations, village service centres and agriculture helplines, starting with cotton and rain loss in Gujarat and the Hindi belt.",
-    "limits": "What it is not. It does not file or approve claims, and it does not decide eligibility. The scheme finder is not built yet.",
+    "underhood": "Gnani Prisma transcribes each answer, and Gnani Timbre speaks each question. Rules decide the next question. Gemini is an optional fallback.",
+    "deps": "Dependencies and risks. Gnani speech is paid per use, with a thirty second clip limit. If it is down, the farmer types. Gemini is optional. The app never files or approves a claim.",
+    "gtm": "We reach farmers through producer organisations, village service centres and helplines, starting with cotton and rain loss in Gujarat.",
     "close": "Kisan Haq. Speak the damage. Get the report in time.",
 }
 CAPTIONS = {
@@ -79,7 +78,8 @@ async def tts_files() -> dict:
 
 
 CARD_ORDER_BEFORE = ["title", "problem", "solution", "demo"]
-CARD_ORDER_AFTER = ["underhood", "deps", "gtm", "limits", "close"]
+CARD_ORDER_AFTER = ["underhood", "deps", "gtm", "close"]
+SPEED = 1.2  # the recording section plays this much faster; voices are sped up by the same factor
 
 
 def render_frames() -> dict:
@@ -102,6 +102,14 @@ def render_frames() -> dict:
     return pngs
 
 
+def speed_copy(src: Path) -> Path:
+    """A copy of an audio clip played at SPEED, with pitch kept (ffmpeg atempo)."""
+    out = WORK / f"fast_{src.name}"
+    if not out.exists():
+        run(["-i", str(src), "-filter:a", f"atempo={SPEED}", "-ar", "48000", str(out)])
+    return out
+
+
 def main() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
     tts = asyncio.run(tts_files())
@@ -110,7 +118,7 @@ def main() -> None:
     spoken = json.loads((MEDIA / "story_spoken.json").read_text())
     rec = MEDIA / "story_rec.webm"
     rec_mp4 = WORK / "rec.mp4"
-    run(["-i", str(rec), "-vf", f"fps={FPS},scale=1520:855,pad=1920:1080:200:20:color=0xF7F8FA,format=yuv420p", "-c:v", "libx264",
+    run(["-i", str(rec), "-vf", f"setpts=PTS/{SPEED},fps={FPS},scale=1520:855,pad=1920:1080:200:20:color=0xF7F8FA,format=yuv420p", "-c:v", "libx264",
          "-preset", "veryfast", "-crf", "18", "-an", str(rec_mp4)])
     rec_len = duration(rec_mp4)
 
@@ -147,11 +155,11 @@ def main() -> None:
     for i, text in enumerate(spoken[: len(speak_events)]):
         if text not in prompt_files:
             prompt_files[text] = tts[f"prompt_{len(prompt_files)}"]
-        audio.append((prompt_files[text], rec_start + speak_events[i]["t"] + 0.1))
+        audio.append((speed_copy(prompt_files[text]), rec_start + speak_events[i]["t"] / SPEED + 0.1))
     for e in [e for e in events if e.get("event") == "farmer"]:
         clip = e["clip"]
-        path = MEDIA / f"farmer_{clip}.wav"
-        start = rec_start + e["t"]
+        path = speed_copy(MEDIA / f"farmer_{clip}.wav")
+        start = rec_start + e["t"] / SPEED
         audio.append((path, start))
         captions.append((f"cap_{clip}", start - 0.2, start + duration(path) + 0.5))
 
@@ -168,6 +176,22 @@ def main() -> None:
     for o in overlaps:
         print("  OVERLAP", o)
     (MEDIA / "audio_audit.json").write_text(json.dumps(intervals, indent=1))
+
+    # Voice scheduler: a farmer line never starts while the app's voice is still speaking. Clips are
+    # sorted by start time; a farmer line that would overlap waits until the clip before it has ended.
+    ordered = sorted(audio, key=lambda item: item[1])
+    fixed, prev_end = [], 0.0
+    for path, at in ordered:
+        if path.name.startswith("fast_farmer") and at < prev_end + 0.2:
+            shift = prev_end + 0.2 - at
+            at = prev_end + 0.2
+            captions = [(n, a + shift, b_ + shift) if n == f"cap_{path.stem.replace('fast_farmer_', '')}" else (n, a, b_) for n, a, b_ in captions]
+        fixed.append((path, at))
+        prev_end = max(prev_end, at + duration(path))
+    audio = fixed
+    intervals = sorted((at, at + duration(p), p.name) for p, at in audio)
+    residual = [(x, y) for x, y in zip(intervals, intervals[1:]) if y[0] < x[1] - 0.05]
+    print("scheduler: residual overlaps", len(residual))
 
     listing = WORK / "concat.txt"
     listing.write_text("".join(f"file '{s}'\n" for s, _ in segments))
