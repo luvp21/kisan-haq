@@ -8,6 +8,11 @@ answers back, and creates a report only after an explicit yes.
 extraction and Hindi/Gujarati strings are in. Not yet tested by voice on a real
 phone. See "Not built" below.**
 
+## Demo
+
+- Demo video (3 minutes, unlisted): https://youtu.be/lbb126wxl3Q
+- Pitch deck: `demo/pitch/kisan-haq-pitch-deck.pdf`
+
 ## Run
 
 With Docker (the web app starts without a `.env`; voice needs a Gnani key):
